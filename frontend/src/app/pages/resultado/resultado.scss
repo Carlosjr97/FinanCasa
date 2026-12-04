@@ -2,6 +2,11 @@
 
 $largura: 960px;
 
+// Cores da Caixa: o resultado segue as regras dela, então a tela usa a identidade dela.
+$caixa-azul: #005ca9;
+$caixa-azul-escuro: #003b70;
+$caixa-laranja: #f7941d;
+
 // Aqui o conteúdo é comprido: tudo empilhado e centralizado, com a foto parada ao rolar.
 .tela {
   flex-direction: column;
@@ -10,8 +15,39 @@ $largura: 960px;
   gap: 24px;
 
   &::before {
-    background: rgba(10, 16, 28, 0.78);
+    background: linear-gradient(180deg, rgba(0, 59, 112, 0.92) 0%, rgba(0, 92, 169, 0.85) 100%);
   }
+}
+
+// logo da Caixa sobre uma etiqueta branca (a logo é azul, some no fundo azul)
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+  padding: 10px 18px 10px 14px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+
+  span {
+    padding-left: 14px;
+    border-left: 1px solid var(--borda);
+    color: $caixa-azul;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+}
+
+.logo-caixa {
+  display: block;
+  height: 26px;
+  width: auto;
+}
+
+.passo {
+  display: block;
+  color: $caixa-laranja;
 }
 
 .foto-capa {
@@ -30,8 +66,13 @@ $largura: 960px;
   max-width: $largura;
 }
 
+.cartao {
+  border-top: 5px solid $caixa-azul;
+}
+
 h2 {
   margin: 0 0 20px;
+  color: $caixa-azul;
   font-size: 1.25rem;
 }
 
@@ -72,14 +113,14 @@ dd {
 
   // a entrada é o número mais importante da tela
   .principal {
-    background: #1c2430;
+    background: $caixa-azul;
 
     dt {
-      color: rgba(255, 255, 255, 0.75);
+      color: rgba(255, 255, 255, 0.8);
     }
 
     dd {
-      color: tela-capa.$ambar;
+      color: $caixa-laranja;
       font-size: 1.75rem;
     }
   }
@@ -112,10 +153,10 @@ dd {
     transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 
     &.ativo {
-      background: #fff;
-      color: var(--texto);
+      background: $caixa-azul;
+      color: #fff;
       font-weight: 700;
-      box-shadow: 0 1px 4px rgba(16, 24, 40, 0.15);
+      box-shadow: 0 1px 4px rgba(0, 59, 112, 0.3);
     }
 
     &:focus-visible {
@@ -153,13 +194,12 @@ td {
 th {
   position: sticky;
   top: 0;
-  background: var(--fundo);
-  color: var(--texto-suave);
+  background: $caixa-azul;
+  color: #fff;
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  box-shadow: 0 1px 0 var(--borda);
 }
 
 td:first-child {
@@ -167,7 +207,7 @@ td:first-child {
 }
 
 tbody tr:nth-child(even) {
-  background: #fafbfc;
+  background: #f0f6fc;
 }
 
 .botao {
@@ -176,6 +216,14 @@ tbody tr:nth-child(even) {
   display: inline-block;
   margin-top: 8px;
   text-decoration: none;
+  background: $caixa-laranja;
+  color: $caixa-azul-escuro;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+
+  &:hover:not(:disabled) {
+    background: #ffa53a;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+  }
 
   &:focus-visible {
     outline-color: #fff;
