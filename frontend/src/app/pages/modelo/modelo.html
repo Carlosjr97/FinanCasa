@@ -4,8 +4,8 @@
   <div class="apresentacao">
     <span class="passo">Passo 2 de 3</span>
     <h1 class="titulo">
-      Confirme o modelo de financiamento
-      <span class="subtitulo">A simulação é feita pela Caixa, no programa Minha Casa Minha Vida.</span>
+      Regras do Minha Casa Minha Vida
+      <span class="subtitulo">Veja como funciona o financiamento antes de conferir a sua simulação.</span>
     </h1>
     <a routerLink="/simular" class="voltar">Voltar e corrigir os dados</a>
   </div>
@@ -13,17 +13,109 @@
   <section class="cartao">
     <img src="mcmv.jpg" alt="Minha Casa Minha Vida" class="logo" />
 
-    <p class="descricao">
-      Financiamento pela Caixa, com juros de 4% a 10% ao ano conforme a renda e subsídio de até R$ 65.000 nas
-      faixas 1 e 2.
-    </p>
+    @if (regras(); as r) {
+      <h2>Faixas de renda</h2>
+
+      @if (!r.faixaDoCliente) {
+        <p class="aviso-faixa">A renda informada não se encaixa em nenhuma faixa do programa.</p>
+      }
+
+      <div class="tabela">
+        <table>
+          <thead>
+            <tr>
+              <th>Faixa</th>
+              <th>Renda até</th>
+              <th>Juros ao ano</th>
+              <th>Subsídio</th>
+              <th>Imóvel até</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (f of r.faixas; track f.faixa) {
+              <tr [class.sua-faixa]="f.faixa === r.faixaDoCliente">
+                <td>
+                  <strong>{{ f.numero }}</strong>
+                  @if (f.faixa === r.faixaDoCliente) {
+                    <span class="selo">Sua faixa</span>
+                  }
+                  @if (f.bancos.length > 1) {
+                    <span class="bancos">{{ nomesBancos(f.bancos) }}</span>
+                  }
+                </td>
+                <td>{{ f.rendaMaxima | currency: 'BRL' : 'symbol' : '1.0-0' }}</td>
+                <td>
+                  @if (f.taxaMinima === f.taxaMaxima) {
+                    {{ f.taxaMinima | number: '1.2-2' }}%
+                  } @else {
+                    {{ f.taxaMinima | number: '1.2-2' }}% a {{ f.taxaMaxima | number: '1.2-2' }}%
+                  }
+                </td>
+                <td>
+                  @if (f.subsidioMaximo > 0) {
+                    até {{ f.subsidioMaximo | currency: 'BRL' : 'symbol' : '1.0-0' }}
+                  } @else {
+                    não tem
+                  }
+                </td>
+                <td>{{ f.valorMaximoImovel | currency: 'BRL' : 'symbol' : '1.0-0' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Como funciona</h2>
+      <ul class="regras">
+        <li>O banco financia até {{ r.percentualMaximoFinanciado }}% do valor do imóvel. O restante é a entrada.</li>
+        <li>
+          Nas faixas {{ faixasComSubsidio() }}, o subsídio de até
+          {{ subsidioMaximo() | currency: 'BRL' : 'symbol' : '1.0-0' }} é descontado do preço e diminui a entrada.
+        </li>
+        <li>
+          A idade mínima é {{ r.idadeMinima }} anos na data da contratação. O prazo chega a {{ prazoMaximo() }} meses e
+          diminui com a idade: a idade do participante mais velho somada ao prazo não pode passar do limite do seguro
+          habitacional.
+        </li>
+      </ul>
+
+      <details class="prazos">
+        <summary>Prazo conforme a idade</summary>
+        @for (grupo of regrasPrazo(); track grupo.bancos) {
+          <h3>{{ grupo.bancos }}</h3>
+          <p>{{ grupo.descricao }}</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Idade na contratação</th>
+                <th>Prazo máximo</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (e of grupo.exemplos; track e.idade) {
+                <tr>
+                  <td>{{ e.idade }} anos</td>
+                  <td>{{ e.meses }} meses</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </details>
+
+      <p class="nota">Valores usados nesta simulação. Confira as condições oficiais com o banco.</p>
+    } @else if (erroRegras()) {
+      <p class="descricao">Não foi possível carregar as regras agora, mas você já pode ver a sua simulação.</p>
+    } @else {
+      <p class="descricao">Carregando as regras</p>
+    }
 
     @if (erro(); as mensagem) {
       <p class="erro" role="alert">{{ mensagem }}</p>
     }
 
-    <button type="button" class="botao" (click)="escolher()" [disabled]="carregando()">
-      {{ carregando() ? 'Simulando' : 'Simular com este modelo' }}
+    <button type="button" class="botao" (click)="simular()" [disabled]="carregando()">
+      {{ carregando() ? 'Simulando' : 'Ver minha simulação' }}
     </button>
   </section>
 </div>

@@ -25,6 +25,15 @@ export class Resultado {
   protected readonly resultado = this.service.resultado;
   protected readonly sistema = signal<Sistema>('price');
   protected readonly tabela = computed(() => this.resultado()?.[this.sistema()] ?? null);
+  protected readonly ehItau = computed(() => this.resultado()?.banco === 'ITAU');
+  protected readonly nomeBanco = computed(() => (this.ehItau() ? 'Itaú' : 'Caixa'));
+  // "50 anos e 3 meses" (ou só "50 anos" quando não há meses).
+  protected readonly idadeConsiderada = computed(() => {
+    const idade = this.resultado()?.idadeConsiderada;
+    if (!idade) return '';
+    const meses = idade.meses === 1 ? '1 mês' : `${idade.meses} meses`;
+    return idade.meses > 0 ? `${idade.anos} anos e ${meses}` : `${idade.anos} anos`;
+  });
   protected readonly nomeFaixa = computed(() => {
     const faixa = this.resultado()?.faixa;
     return faixa ? NOME_FAIXA[faixa] : '';

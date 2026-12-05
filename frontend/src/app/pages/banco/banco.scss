@@ -1,0 +1,82 @@
+@use '../tela-capa';
+
+.opcoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+// cada banco é um cartão clicável com logo, nome e chamada
+.opcao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 12px;
+  border: 2px solid var(--borda);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--texto);
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover:not(:disabled) {
+    border-color: tela-capa.$ambar;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--primaria);
+    outline-offset: 3px;
+  }
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.7;
+  }
+}
+
+// o cartão do banco ocupa a largura toda da opção e já traz o nome do banco
+.cartao-banco {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+}
+
+.acao {
+  color: var(--texto);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.descricao {
+  margin: 20px 0 0;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.erro {
+  color: var(--erro);
+  background: var(--erro-fundo);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 0 0 16px;
+}
+
+.voltar {
+  display: inline-block;
+  margin-top: 28px;
+  color: #fff;
+  font-size: 0.95rem;
+}
+
+@media (max-width: 480px) {
+  .opcoes {
+    grid-template-columns: 1fr;
+  }
+}

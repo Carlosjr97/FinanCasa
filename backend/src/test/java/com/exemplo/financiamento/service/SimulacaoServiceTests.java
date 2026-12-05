@@ -1,23 +1,40 @@
 package com.exemplo.financiamento.service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Random;
 
 import com.exemplo.financiamento.dto.SimulacaoRequest;
 import com.exemplo.financiamento.dto.SimulacaoResponse;
+import com.exemplo.financiamento.model.Banco;
 import com.exemplo.financiamento.model.Faixa;
+import com.exemplo.financiamento.model.Idade;
 import com.exemplo.financiamento.model.TipoRenda;
 
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class SimulacaoServiceTests {
 
 	private static final BigDecimal IMOVEL = new BigDecimal("200000.00");
 
+	private static final LocalDate CONTRATACAO = LocalDate.of(2026, 12, 5);
+
+	private static final LocalDate NASCIMENTO_30_ANOS = LocalDate.of(1996, 12, 5);
+
 	// Sorteio fixo: taxa e subsídio saem sempre na mesma fração do intervalo.
 	private SimulacaoResponse simular(String renda, double sorteio) {
+		return simular(renda, sorteio, null);
+	}
+
+	private SimulacaoResponse simular(String renda, double sorteio, Banco banco) {
+		return simular(renda, sorteio, banco, NASCIMENTO_30_ANOS, null);
+	}
+
+	private SimulacaoResponse simular(String renda, double sorteio, Banco banco, LocalDate nascimento,
+			LocalDate nascimentoParticipante) {
 		Random fixo = new Random() {
 			@Override
 			public double nextDouble() {
@@ -25,7 +42,63 @@ class SimulacaoServiceTests {
 			}
 		};
 		SimulacaoService service = new SimulacaoService(new RegrasService(fixo), new CalculoService());
-		return service.simular(new SimulacaoRequest("Maria", 30, TipoRenda.PROPRIA, new BigDecimal(renda), IMOVEL));
+		return service.simular(new SimulacaoRequest("Maria", nascimento, nascimentoParticipante, TipoRenda.PROPRIA,
+				new BigDecimal(renda), IMOVEL, banco, CONTRATACAO));
+	}
+
+	@Test
+	void semBancoInformadoSimulaPelaCaixa() {
+		assertThat(simular("6000.00", 0.5).banco()).isEqualTo(Banco.CAIXA);
+	}
+
+	@Test
+	void caixaCalculaOPrazoPeloLimiteDeIdadeDoSeguro() {
+		// 50 anos e 3 meses = 603 meses; faltam 363 para 80 anos e 6 meses.
+		SimulacaoResponse r = simular("6000.00", 0.5, Banco.CAIXA, LocalDate.of(1976, 9, 5), null);
+		assertThat(r.idadeConsiderada()).isEqualTo(new Idade(50, 3));
+		assertThat(r.prazoMeses()).isEqualTo(363);
+	}
+
+	@Test
+	void itauCalculaOPrazoPelaIdadeEmAnosEMesesNaContratacao() {
+		// 50 anos e 3 meses = 603 meses; faltam 363 para 80 anos e 6 meses.
+		SimulacaoResponse r = simular("6000.00", 0.5, Banco.ITAU, LocalDate.of(1976, 9, 5), null);
+		assertThat(r.idadeConsiderada()).isEqualTo(new Idade(50, 3));
+		assertThat(r.prazoMeses()).isEqualTo(363);
+		assertThat(r.price().parcelas()).hasSize(363);
+		assertThat(r.sac().parcelas()).hasSize(363);
+		assertThat(r.regraPrazo()).contains("80 anos e 6 meses");
+	}
+
+	@Test
+	void itauUsaOParticipanteMaisVelho() {
+		SimulacaoResponse r = simular("6000.00", 0.5, Banco.ITAU, NASCIMENTO_30_ANOS, LocalDate.of(1966, 12, 5));
+		assertThat(r.idadeConsiderada()).isEqualTo(new Idade(60, 0));
+		assertThat(r.prazoMeses()).isEqualTo(246);
+	}
+
+	@Test
+	void itauRecusaQuemPassouDoLimiteDeIdade() {
+		assertThatThrownBy(() -> simular("6000.00", 0.5, Banco.ITAU, LocalDate.of(1946, 6, 5), null))
+			.isInstanceOf(RegraNegocioException.class)
+			.hasMessageContaining("80 anos e 6 meses");
+	}
+
+	@Test
+	void itauNaFaixa3TemOsMesmosValoresDaCaixa() {
+		SimulacaoResponse caixa = simular("6000.00", 0.5, Banco.CAIXA);
+		SimulacaoResponse itau = simular("6000.00", 0.5, Banco.ITAU);
+		assertThat(itau.banco()).isEqualTo(Banco.ITAU);
+		assertThat(itau.taxaAnual()).isEqualByComparingTo(caixa.taxaAnual());
+		assertThat(itau.valorFinanciado()).isEqualByComparingTo(caixa.valorFinanciado());
+		assertThat(itau.entrada()).isEqualByComparingTo(caixa.entrada());
+		assertThat(itau.price().totalPago()).isEqualByComparingTo(caixa.price().totalPago());
+	}
+
+	@Test
+	void itauForaDaFaixa3EhRecusado() {
+		assertThatThrownBy(() -> simular("3000.00", 0.5, Banco.ITAU)).isInstanceOf(RegraNegocioException.class)
+			.hasMessage("Itaú não atende a faixa 1");
 	}
 
 	@Test

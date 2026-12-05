@@ -2,24 +2,36 @@
 
 $largura: 960px;
 
-// Cores da Caixa: o resultado segue as regras dela, então a tela usa a identidade dela.
-$caixa-azul: #005ca9;
-$caixa-azul-escuro: #003b70;
-$caixa-laranja: #f7941d;
-
 // Aqui o conteúdo é comprido: tudo empilhado e centralizado, com a foto parada ao rolar.
+// A tela usa a identidade do banco escolhido: por padrão as cores da Caixa, e as do Itaú com .itau.
 .tela {
+  --cor: #005ca9;
+  --cor-escura: #003b70;
+  --destaque: #f7941d;
+  --destaque-hover: #ffa53a;
+  --linha-par: #f0f6fc;
+  --fundo-capa: linear-gradient(180deg, rgba(0, 59, 112, 0.92) 0%, rgba(0, 92, 169, 0.85) 100%);
+
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
   gap: 24px;
 
   &::before {
-    background: linear-gradient(180deg, rgba(0, 59, 112, 0.92) 0%, rgba(0, 92, 169, 0.85) 100%);
+    background: var(--fundo-capa);
+  }
+
+  &.itau {
+    --cor: #ec7000;
+    --cor-escura: #003399;
+    --destaque: #ffffff;
+    --destaque-hover: #fff3e6;
+    --linha-par: #fff6ee;
+    --fundo-capa: linear-gradient(180deg, rgba(0, 35, 105, 0.92) 0%, rgba(236, 112, 0, 0.85) 100%);
   }
 }
 
-// logo da Caixa sobre uma etiqueta branca (a logo é azul, some no fundo azul)
+// logo do banco sobre uma etiqueta branca (a logo some no fundo colorido)
 .marca {
   display: inline-flex;
   align-items: center;
@@ -33,21 +45,26 @@ $caixa-laranja: #f7941d;
   span {
     padding-left: 14px;
     border-left: 1px solid var(--borda);
-    color: $caixa-azul;
+    color: var(--cor);
     font-size: 0.85rem;
     font-weight: 700;
   }
 }
 
-.logo-caixa {
+.logo-banco {
   display: block;
   height: 26px;
   width: auto;
+
+  // a logo do Itaú é quadrada: precisa de mais altura para ficar legível
+  .itau & {
+    height: 36px;
+  }
 }
 
 .passo {
   display: block;
-  color: $caixa-laranja;
+  color: var(--destaque);
 }
 
 .foto-capa {
@@ -67,12 +84,12 @@ $caixa-laranja: #f7941d;
 }
 
 .cartao {
-  border-top: 5px solid $caixa-azul;
+  border-top: 5px solid var(--cor);
 }
 
 h2 {
   margin: 0 0 20px;
-  color: $caixa-azul;
+  color: var(--cor);
   font-size: 1.25rem;
 }
 
@@ -113,14 +130,14 @@ dd {
 
   // a entrada é o número mais importante da tela
   .principal {
-    background: $caixa-azul;
+    background: var(--cor);
 
     dt {
       color: rgba(255, 255, 255, 0.8);
     }
 
     dd {
-      color: $caixa-laranja;
+      color: var(--destaque);
       font-size: 1.75rem;
     }
   }
@@ -132,6 +149,14 @@ dd {
   dd {
     font-size: 1.05rem;
   }
+}
+
+// explica de onde veio o prazo (idade considerada e regra do banco)
+.explicacao-prazo {
+  margin: 12px 0 0;
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+  line-height: 1.5;
 }
 
 // os dois botões formam um seletor de duas metades
@@ -153,10 +178,10 @@ dd {
     transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 
     &.ativo {
-      background: $caixa-azul;
+      background: var(--cor);
       color: #fff;
       font-weight: 700;
-      box-shadow: 0 1px 4px rgba(0, 59, 112, 0.3);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
     }
 
     &:focus-visible {
@@ -194,7 +219,7 @@ td {
 th {
   position: sticky;
   top: 0;
-  background: $caixa-azul;
+  background: var(--cor);
   color: #fff;
   font-size: 0.8rem;
   font-weight: 700;
@@ -207,7 +232,7 @@ td:first-child {
 }
 
 tbody tr:nth-child(even) {
-  background: #f0f6fc;
+  background: var(--linha-par);
 }
 
 .botao {
@@ -216,12 +241,12 @@ tbody tr:nth-child(even) {
   display: inline-block;
   margin-top: 8px;
   text-decoration: none;
-  background: $caixa-laranja;
-  color: $caixa-azul-escuro;
+  background: var(--destaque);
+  color: var(--cor-escura);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 
   &:hover:not(:disabled) {
-    background: #ffa53a;
+    background: var(--destaque-hover);
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
   }
 

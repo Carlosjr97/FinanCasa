@@ -76,3 +76,10 @@ fieldset {
 .botao {
   margin-top: 8px;
 }
+
+// texto de apoio embaixo de um campo
+.dica {
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+  font-weight: 400;
+}

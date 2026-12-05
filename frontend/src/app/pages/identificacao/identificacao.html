@@ -24,10 +24,12 @@
       </label>
 
       <label>
-        Idade
-        <input type="number" formControlName="idade" min="18" step="1" placeholder="Ex.: 30" />
-        @if (invalido('idade')) {
-          <span class="erro-campo">Informe a idade em anos completos (mínimo 18).</span>
+        Data de nascimento
+        <input type="date" formControlName="dataNascimento" [max]="hoje" autocomplete="bday" />
+        @if (invalido('dataNascimento')) {
+          <span class="erro-campo">Informe a data de nascimento.</span>
+        } @else if (menorDeIdade('titularMenor')) {
+          <span class="erro-campo">É preciso ter ao menos 18 anos na data da contratação.</span>
         }
       </label>
 
@@ -44,6 +46,17 @@
           </label>
         </div>
       </fieldset>
+
+      @if (rendaFamiliar() === 'FAMILIAR') {
+        <label>
+          Data de nascimento do outro participante
+          <input type="date" formControlName="dataNascimentoParticipante" [max]="hoje" />
+          <span class="dica">Opcional. O prazo é calculado pela idade do participante mais velho.</span>
+          @if (menorDeIdade('participanteMenor')) {
+            <span class="erro-campo">O outro participante precisa ter ao menos 18 anos na data da contratação.</span>
+          }
+        </label>
+      }
 
       <label>
         Renda mensal
@@ -64,6 +77,15 @@
         </span>
         @if (invalido('valorImovel')) {
           <span class="erro-campo">Informe o valor do imóvel.</span>
+        }
+      </label>
+
+      <label>
+        Data prevista da contratação
+        <input type="date" formControlName="dataContratacao" [min]="hoje" />
+        <span class="dica">A idade usada no cálculo do prazo é a desta data.</span>
+        @if (invalido('dataContratacao')) {
+          <span class="erro-campo">Informe a data prevista da contratação.</span>
         }
       </label>
 

@@ -1,38 +1,165 @@
 @use '../tela-capa';
 
+// o cartão aqui é mais largo que nas outras telas para caber a tabela de faixas
 .cartao {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
+  max-width: 600px;
 }
 
 .logo {
   display: block;
+  align-self: center;
   width: 100%;
-  max-width: 240px;
+  max-width: 180px;
   height: auto;
   // a imagem já vem com margem branca; compensa para não sobrar espaço
-  margin: -24px 0 -16px;
+  margin: -20px 0 -12px;
+}
+
+h2 {
+  margin: 16px 0 10px;
+  font-size: 1rem;
+  color: var(--texto);
+}
+
+.aviso-faixa {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--erro-fundo);
+  color: var(--erro);
+  font-size: 0.9rem;
+}
+
+// em telas estreitas a tabela rola de lado em vez de espremer as colunas
+.tabela {
+  overflow-x: auto;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 9px 10px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+th {
+  background: var(--fundo);
+  color: var(--texto-suave);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+tbody tr + tr {
+  border-top: 1px solid var(--borda);
+}
+
+// a linha da faixa do cliente fica marcada com a cor de destaque das telas de capa
+.sua-faixa {
+  background: rgba(249, 168, 38, 0.14);
+  box-shadow: inset 4px 0 0 tela-capa.$ambar;
+}
+
+.selo {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: tela-capa.$ambar;
+  color: #1c2430;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.bancos {
+  display: block;
+  color: var(--texto-suave);
+  font-size: 0.75rem;
+}
+
+.regras {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--texto-suave);
+  font-size: 0.92rem;
+  line-height: 1.5;
+
+  li + li {
+    margin-top: 6px;
+  }
+}
+
+.prazos {
+  margin-top: 12px;
+  font-size: 0.92rem;
+
+  summary {
+    cursor: pointer;
+    color: var(--primaria);
+    font-weight: 600;
+  }
+
+  h3 {
+    margin: 14px 0 4px;
+    font-size: 0.92rem;
+  }
+
+  p {
+    margin: 0;
+    color: var(--texto-suave);
+    line-height: 1.5;
+  }
+
+  table {
+    margin-top: 8px;
+  }
+
+  td {
+    padding: 6px 10px;
+  }
+
+  td:last-child,
+  th:last-child {
+    text-align: right;
+  }
+}
+
+.nota {
+  margin: 16px 0 0;
+  color: var(--texto-suave);
+  font-size: 0.8rem;
+  font-style: italic;
 }
 
 .descricao {
-  margin: 0 0 24px;
+  margin: 0 0 8px;
   color: var(--texto-suave);
   line-height: 1.5;
+  text-align: center;
 }
 
 .erro {
-  align-self: stretch;
   color: var(--erro);
   background: var(--erro-fundo);
   border-radius: 8px;
   padding: 10px 12px;
-  margin: 0 0 16px;
+  margin: 16px 0 0;
 }
 
 .botao {
-  align-self: stretch;
+  margin-top: 20px;
 }
 
 .voltar {

@@ -1,0 +1,35 @@
+<div class="tela">
+  <img src="capa.png" alt="" class="foto-capa" />
+
+  <div class="apresentacao">
+    <span class="passo">Passo 2 de 3</span>
+    <h1 class="titulo">
+      Escolha o banco
+      <span class="subtitulo">
+        Sua renda está na faixa 3. Nela você pode financiar pela Caixa ou pelo Itaú, com as mesmas faixas, juros,
+        entrada e prazo do Minha Casa Minha Vida.
+      </span>
+    </h1>
+    <a routerLink="/simular" class="voltar">Voltar e corrigir os dados</a>
+  </div>
+
+  <section class="cartao">
+    @if (erro(); as mensagem) {
+      <p class="erro" role="alert">{{ mensagem }}</p>
+    }
+
+    <div class="opcoes">
+      <button type="button" class="opcao" (click)="escolher('CAIXA')" [disabled]="carregando() !== null">
+        <img src="cartao-caixa.png" alt="Cartão Minha Casa Minha Vida da Caixa" class="cartao-banco" />
+        <span class="acao">{{ carregando() === 'CAIXA' ? 'Simulando' : 'Simular pela Caixa' }}</span>
+      </button>
+
+      <button type="button" class="opcao" (click)="escolher('ITAU')" [disabled]="carregando() !== null">
+        <img src="cartao-itau.png" alt="Cartão Minha Casa Minha Vida do Itaú" class="cartao-banco" />
+        <span class="acao">{{ carregando() === 'ITAU' ? 'Simulando' : 'Simular pelo Itaú' }}</span>
+      </button>
+    </div>
+
+    <p class="descricao">Juros de 7,66% a 8,16% ao ano, financiamento de até 80% do imóvel e sem subsídio.</p>
+  </section>
+</div>

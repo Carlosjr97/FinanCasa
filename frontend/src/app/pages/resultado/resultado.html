@@ -1,16 +1,16 @@
 @if (resultado(); as r) {
-  <div class="tela">
+  <div class="tela" [class.itau]="ehItau()">
     <img src="capa.png" alt="" class="foto-capa" />
 
     <header class="apresentacao">
       <div class="marca">
-        <img src="caixa.svg" alt="Caixa" class="logo-caixa" />
+        <img [src]="ehItau() ? 'itau.png' : 'caixa.svg'" [alt]="nomeBanco()" class="logo-banco" />
         <span>Regras do Minha Casa Minha Vida</span>
       </div>
       <span class="passo">Passo 3 de 3</span>
       <h1 class="titulo">
         Olá, {{ r.nome }}
-        <span class="subtitulo">Este é o resultado da sua simulação no Minha Casa Minha Vida, pela Caixa.</span>
+        <span class="subtitulo">Este é o resultado da sua simulação no Minha Casa Minha Vida, {{ ehItau() ? 'pelo Itaú' : 'pela Caixa' }}.</span>
       </h1>
     </header>
 
@@ -38,7 +38,7 @@
           <dd>{{ nomeFaixa() }}</dd>
         </div>
         <div>
-          <dt>Prazo</dt>
+          <dt>Prazo máximo</dt>
           <dd>{{ r.prazoMeses }} meses</dd>
         </div>
         <div>
@@ -46,6 +46,11 @@
           <dd>{{ r.taxaAnual | number: '1.2-2' }}% ao ano</dd>
         </div>
       </dl>
+
+      <p class="explicacao-prazo">
+        Prazo calculado para a idade de <strong>{{ idadeConsiderada() }}</strong> na data prevista da contratação.
+        {{ r.regraPrazo }}
+      </p>
     </section>
 
     <section class="cartao">
