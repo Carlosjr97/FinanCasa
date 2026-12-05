@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -37,6 +37,16 @@ function idadesNaContratacao(form: AbstractControl): ValidationErrors | null {
   return Object.keys(erros).length ? erros : null;
 }
 
+// Os campos do formulário (os mesmos nomes que o backend usa para apontar um erro).
+type Campo =
+  | 'nome'
+  | 'dataNascimento'
+  | 'tipoRenda'
+  | 'dataNascimentoParticipante'
+  | 'renda'
+  | 'valorImovel'
+  | 'dataContratacao';
+
 @Component({
   selector: 'app-identificacao',
   imports: [ReactiveFormsModule, Moeda],
@@ -49,6 +59,9 @@ export class Identificacao {
   private readonly router = inject(Router);
 
   protected readonly hoje = hoje();
+  protected readonly verificando = signal(false);
+  // Erro do backend que não é de um campo só (ou sem conexão com o servidor).
+  protected readonly erroGeral = signal<string | null>(null);
 
   protected readonly form = this.fb.group(
     {
@@ -76,9 +89,16 @@ export class Identificacao {
     }
   }
 
-  protected invalido(campo: keyof typeof this.form.controls): boolean {
+  // Erro de preenchimento (campo vazio etc.). Os erros de regra vindos do backend aparecem em erroServidor.
+  protected invalido(campo: Campo): boolean {
     const controle = this.form.controls[campo];
-    return controle.invalid && controle.touched;
+    return controle.invalid && controle.touched && !controle.hasError('servidor');
+  }
+
+  // Mensagem de regra de negócio que o backend apontou para este campo (ex.: imóvel acima do teto da faixa).
+  // Some sozinha quando o campo é alterado, porque o Angular refaz a validação.
+  protected erroServidor(campo: Campo): string | null {
+    return this.form.controls[campo].getError('servidor');
   }
 
   // Erro de idade mínima (validação do formulário inteiro), mostrado depois que o campo foi tocado.
@@ -94,11 +114,33 @@ export class Identificacao {
     }
     const valores = this.form.getRawValue();
     const familiar = valores.tipoRenda === 'FAMILIAR';
-    this.service.dados.set({
+    const dados = {
       ...valores,
       // Com renda própria não há outro participante, mesmo que o campo tenha sido preenchido antes.
       dataNascimentoParticipante: familiar && valores.dataNascimentoParticipante ? valores.dataNascimentoParticipante : null,
-    } as SimulacaoRequest);
-    this.router.navigate(['/modelo']);
+    } as SimulacaoRequest;
+
+    // As regras (faixa de renda, teto do imóvel, idade) ficam no backend: ele confere antes de seguir,
+    // para o erro aparecer aqui, no campo certo, e não só no passo seguinte.
+    this.verificando.set(true);
+    this.erroGeral.set(null);
+    this.service.validar(dados).subscribe({
+      next: () => {
+        this.service.dados.set(dados);
+        this.router.navigate(['/modelo']);
+      },
+      error: (e) => {
+        this.verificando.set(false);
+        const mensagem: string | undefined = e.error?.mensagem;
+        const campo: string | undefined = e.error?.campo;
+        if (mensagem && campo && campo in this.form.controls) {
+          const controle = this.form.controls[campo as Campo];
+          controle.setErrors({ servidor: mensagem });
+          controle.markAsTouched();
+        } else {
+          this.erroGeral.set(mensagem ?? 'Não foi possível conferir os dados agora. Tente de novo.');
+        }
+      },
+    });
   }
 }

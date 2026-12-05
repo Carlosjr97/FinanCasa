@@ -17,6 +17,10 @@ export class SimulacaoService { // Declara a classe; o export permite que outros
       .pipe(tap((res) => this.resultado.set(res))); //Quando a resposta chega, ela é gravada no signal resultado, e a resposta segue adiante para quem chamou o método.
   }
 
+  validar(req: SimulacaoRequest) { // Confere as regras no backend sem simular. Em caso de erro, a resposta traz { mensagem, campo }.
+    return this.http.post<void>('/api/simulacoes/validar', req);
+  }
+
   regras(renda?: number) { // Busca as regras do programa no backend. Com a renda, o backend também diz qual é a faixa do cliente.
     const params: Record<string, number> = renda ? { renda } : {};
     return this.http.get<Regras>('/api/regras', { params });

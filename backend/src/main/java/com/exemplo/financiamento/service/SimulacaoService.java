@@ -24,15 +24,18 @@ public class SimulacaoService {
 		this.calculo = calculo;
 	}
 
+	// Confere todas as regras sem fazer a simulação. O formulário usa isto para mostrar os erros já no
+	// primeiro passo; a simulação passa pelas mesmas verificações, então os dois nunca discordam.
+	public void validar(SimulacaoRequest req) {
+		conferir(req);
+	}
+
 	public SimulacaoResponse simular(SimulacaoRequest req) {
-		Faixa faixa = Faixa.de(req.renda());
-		Banco banco = regras.definirBanco(faixa, req.banco());
-		// O prazo depende do banco: cada um tem a sua regra de idade (veja Banco).
-		LocalDate contratacao = req.dataContratacao() != null ? req.dataContratacao() : LocalDate.now();
-		Idade idade = regras.idadeConsiderada(banco, req.dataNascimento(), req.dataNascimentoParticipante(),
-				contratacao);
-		int prazo = regras.prazoMeses(banco, idade);
-		regras.validarValorImovel(faixa, req.valorImovel());
+		Conferido conferido = conferir(req);
+		Faixa faixa = conferido.faixa();
+		Banco banco = conferido.banco();
+		Idade idade = conferido.idade();
+		int prazo = conferido.prazo();
 		BigDecimal taxaAnual = regras.sortearTaxaAnual(faixa);
 		BigDecimal subsidio = regras.sortearSubsidio(faixa, req.valorImovel());
 		BigDecimal saldoAposSubsidio = req.valorImovel().subtract(subsidio).setScale(2, RoundingMode.HALF_UP);
@@ -47,6 +50,28 @@ public class SimulacaoService {
 				taxaAnual,
 				BigDecimal.valueOf(taxaMensal * 100).setScale(4, RoundingMode.HALF_UP), subsidio, entrada, financiado,
 				calculo.price(financiado, taxaMensal, prazo), calculo.sac(financiado, taxaMensal, prazo));
+	}
+
+	// O que as regras definem antes do cálculo. Cada verificação lança RegraNegocioException com o campo do erro.
+	private Conferido conferir(SimulacaoRequest req) {
+		Faixa faixa = Faixa.de(req.renda());
+		regras.validarValorImovel(faixa, req.valorImovel());
+		Banco banco = regras.definirBanco(faixa, req.banco());
+		// O prazo depende do banco: cada um tem a sua regra de idade (veja Banco).
+		LocalDate contratacao = req.dataContratacao() != null ? req.dataContratacao() : LocalDate.now();
+		Idade idade = regras.idadeConsiderada(banco, req.dataNascimento(), req.dataNascimentoParticipante(),
+				contratacao);
+		try {
+			return new Conferido(faixa, banco, idade, regras.prazoMeses(banco, idade));
+		}
+		catch (RegraNegocioException e) {
+			// Passou do limite de idade: o erro é de quem teve a idade considerada (titular ou outro participante).
+			boolean doTitular = idade.equals(Idade.entre(req.dataNascimento(), contratacao));
+			throw e.noCampo(doTitular ? "dataNascimento" : "dataNascimentoParticipante");
+		}
+	}
+
+	private record Conferido(Faixa faixa, Banco banco, Idade idade, int prazo) {
 	}
 
 }

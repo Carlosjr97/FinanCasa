@@ -36,7 +36,7 @@ public enum Faixa {
 			.filter(faixa -> renda.compareTo(faixa.rendaMaxima) <= 0)
 			.findFirst()
 			.orElseThrow(() -> new RegraNegocioException(
-					"Renda acima de R$ 13.000,00 está fora das faixas do programa"));
+					"Renda acima de R$ 13.000,00 está fora das faixas do programa", "renda"));
 	}
 
 	public BigDecimal getRendaMaxima() {

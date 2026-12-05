@@ -7,6 +7,9 @@ import com.exemplo.financiamento.service.SimulacaoService; //Importa o serviço 
 
 import jakarta.validation.Valid; // Importa a anotação que dispara a validação dos campos.
 
+import org.springframework.http.HttpStatus; // Códigos de resposta HTTP (aqui, o 204 da validação).
+import org.springframework.web.bind.annotation.ResponseStatus; // Define o código de resposta de um método.
+
 import org.springframework.web.bind.annotation.PostMapping; // Importa a anotação que dispara a validação dos campos.
 import org.springframework.web.bind.annotation.RequestBody; // Importa a anotação que dispara a validação dos campos.
 import org.springframework.web.bind.annotation.RequestMapping; // Importa a anotação que dispara a validação dos campos.
@@ -25,6 +28,12 @@ public class SimulacaoController { //  Início da classe.
 	@PostMapping //  O método abaixo responde ao verbo POST no endereço base, ou seja, POST /api/simulacoes.
 	public SimulacaoResponse simular(@Valid @RequestBody SimulacaoRequest req) { //  @RequestBody converte o JSON do corpo da requisição em um objeto SimulacaoRequest. @Valid checa as regras de validação declaradas nesse DTO; se falhar, o Spring lança uma exceção e o método nem é executado. O tipo de retorno SimulacaoResponse é o que volta para o frontend.
 		return service.simular(req); // Passa os dados para o serviço e devolve o resultado, que o Spring converte em JSON.
+	}
+
+	@PostMapping("/validar") // POST /api/simulacoes/validar: confere as regras sem simular. Responde 204 (sem conteúdo) se estiver tudo certo, ou 400 com { mensagem, campo } apontando o campo com problema.
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void validar(@Valid @RequestBody SimulacaoRequest req) {
+		service.validar(req);
 	}
 
 }

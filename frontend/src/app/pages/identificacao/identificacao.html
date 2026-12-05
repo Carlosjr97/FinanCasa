@@ -30,6 +30,8 @@
           <span class="erro-campo">Informe a data de nascimento.</span>
         } @else if (menorDeIdade('titularMenor')) {
           <span class="erro-campo">É preciso ter ao menos 18 anos na data da contratação.</span>
+        } @else if (erroServidor('dataNascimento'); as mensagem) {
+          <span class="erro-campo">{{ mensagem }}</span>
         }
       </label>
 
@@ -54,6 +56,8 @@
           <span class="dica">Opcional. O prazo é calculado pela idade do participante mais velho.</span>
           @if (menorDeIdade('participanteMenor')) {
             <span class="erro-campo">O outro participante precisa ter ao menos 18 anos na data da contratação.</span>
+          } @else if (erroServidor('dataNascimentoParticipante'); as mensagem) {
+            <span class="erro-campo">{{ mensagem }}</span>
           }
         </label>
       }
@@ -66,6 +70,8 @@
         </span>
         @if (invalido('renda')) {
           <span class="erro-campo">Informe a renda mensal.</span>
+        } @else if (erroServidor('renda'); as mensagem) {
+          <span class="erro-campo">{{ mensagem }}</span>
         }
       </label>
 
@@ -77,6 +83,8 @@
         </span>
         @if (invalido('valorImovel')) {
           <span class="erro-campo">Informe o valor do imóvel.</span>
+        } @else if (erroServidor('valorImovel'); as mensagem) {
+          <span class="erro-campo">{{ mensagem }}</span>
         }
       </label>
 
@@ -86,10 +94,18 @@
         <span class="dica">A idade usada no cálculo do prazo é a desta data.</span>
         @if (invalido('dataContratacao')) {
           <span class="erro-campo">Informe a data prevista da contratação.</span>
+        } @else if (erroServidor('dataContratacao'); as mensagem) {
+          <span class="erro-campo">{{ mensagem }}</span>
         }
       </label>
 
-      <button type="submit" class="botao">Continuar</button>
+      @if (erroGeral(); as mensagem) {
+        <p class="erro" role="alert">{{ mensagem }}</p>
+      }
+
+      <button type="submit" class="botao" [disabled]="verificando()">
+        {{ verificando() ? 'Conferindo os dados' : 'Continuar' }}
+      </button>
     </form>
   </section>
 </div>

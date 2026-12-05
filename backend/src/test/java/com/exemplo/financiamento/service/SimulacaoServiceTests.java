@@ -46,6 +46,50 @@ class SimulacaoServiceTests {
 				new BigDecimal(renda), IMOVEL, banco, CONTRATACAO));
 	}
 
+	private void validar(String renda, String imovel, LocalDate nascimento, LocalDate nascimentoParticipante) {
+		SimulacaoService service = new SimulacaoService(new RegrasService(), new CalculoService());
+		service.validar(new SimulacaoRequest("Maria", nascimento, nascimentoParticipante, TipoRenda.FAMILIAR,
+				new BigDecimal(renda), new BigDecimal(imovel), null, CONTRATACAO));
+	}
+
+	private String campoDoErro(Runnable acao) {
+		try {
+			acao.run();
+		}
+		catch (RegraNegocioException e) {
+			return e.getCampo();
+		}
+		throw new AssertionError("Era esperado um erro de regra");
+	}
+
+	@Test
+	void validarAceitaDadosDentroDasRegras() {
+		validar("5000.00", "275000.00", NASCIMENTO_30_ANOS, null);
+	}
+
+	// O caso relatado: renda de R$ 5.000 (faixa 2, teto de R$ 275 mil) e imóvel de R$ 300 mil.
+	@Test
+	void validarApontaOImovelAcimaDoTetoDaFaixa() {
+		assertThatThrownBy(() -> validar("5000.00", "300000.00", NASCIMENTO_30_ANOS, null))
+			.isInstanceOf(RegraNegocioException.class)
+			.hasMessage("Na faixa 2 o imóvel pode custar até R$ 275.000,00");
+		assertThat(campoDoErro(() -> validar("5000.00", "300000.00", NASCIMENTO_30_ANOS, null))).isEqualTo("valorImovel");
+	}
+
+	@Test
+	void validarApontaOCampoDeCadaErro() {
+		assertThat(campoDoErro(() -> validar("13000.01", "200000.00", NASCIMENTO_30_ANOS, null))).isEqualTo("renda");
+		assertThat(campoDoErro(() -> validar("5000.00", "200000.00", LocalDate.of(2010, 1, 1), null)))
+			.isEqualTo("dataNascimento");
+		assertThat(campoDoErro(() -> validar("5000.00", "200000.00", NASCIMENTO_30_ANOS, LocalDate.of(2010, 1, 1))))
+			.isEqualTo("dataNascimentoParticipante");
+		// Passou de 80 anos e 6 meses: o erro é de quem teve a idade considerada.
+		assertThat(campoDoErro(() -> validar("5000.00", "200000.00", LocalDate.of(1940, 1, 1), null)))
+			.isEqualTo("dataNascimento");
+		assertThat(campoDoErro(() -> validar("5000.00", "200000.00", NASCIMENTO_30_ANOS, LocalDate.of(1940, 1, 1))))
+			.isEqualTo("dataNascimentoParticipante");
+	}
+
 	@Test
 	void semBancoInformadoSimulaPelaCaixa() {
 		assertThat(simular("6000.00", 0.5).banco()).isEqualTo(Banco.CAIXA);

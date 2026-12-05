@@ -83,3 +83,12 @@ fieldset {
   font-size: 0.8rem;
   font-weight: 400;
 }
+
+// erro do servidor que não é de um campo só
+.erro {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--erro-fundo);
+  color: var(--erro);
+}

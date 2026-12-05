@@ -47,11 +47,12 @@ public class RegrasService {
 	// mais velho; senão, a do titular. Todos os participantes precisam ter a idade mínima.
 	public Idade idadeConsiderada(Banco banco, LocalDate nascimentoTitular, LocalDate nascimentoParticipante,
 			LocalDate contratacao) {
-		Idade titular = idadeNaContratacao(nascimentoTitular, contratacao, "O titular");
+		Idade titular = idadeNaContratacao(nascimentoTitular, contratacao, "O titular", "dataNascimento");
 		if (nascimentoParticipante == null) {
 			return titular;
 		}
-		Idade participante = idadeNaContratacao(nascimentoParticipante, contratacao, "O outro participante");
+		Idade participante = idadeNaContratacao(nascimentoParticipante, contratacao, "O outro participante",
+				"dataNascimentoParticipante");
 		boolean usarParticipante = banco.getRegraPrazo().consideraParticipanteMaisVelho()
 				&& participante.maisVelhaQue(titular);
 		return usarParticipante ? participante : titular;
@@ -62,14 +63,14 @@ public class RegrasService {
 		return banco.getRegraPrazo().prazoMaximoMeses(idade);
 	}
 
-	private Idade idadeNaContratacao(LocalDate nascimento, LocalDate contratacao, String quem) {
+	private Idade idadeNaContratacao(LocalDate nascimento, LocalDate contratacao, String quem, String campo) {
 		if (!nascimento.isBefore(contratacao)) {
-			throw new RegraNegocioException("A data de nascimento precisa ser anterior à data da contratação");
+			throw new RegraNegocioException("A data de nascimento precisa ser anterior à data da contratação", campo);
 		}
 		Idade idade = Idade.entre(nascimento, contratacao);
 		if (idade.anos() < IDADE_MINIMA) {
 			throw new RegraNegocioException(quem + " precisa ter ao menos " + IDADE_MINIMA
-					+ " anos na data da contratação");
+					+ " anos na data da contratação", campo);
 		}
 		return idade;
 	}
@@ -78,7 +79,8 @@ public class RegrasService {
 	public void validarValorImovel(Faixa faixa, BigDecimal valorImovel) {
 		if (valorImovel.compareTo(faixa.getValorMaximoImovel()) > 0) {
 			throw new RegraNegocioException(String.format(Locale.of("pt", "BR"),
-					"Na faixa %d o imóvel pode custar até R$ %,.2f", faixa.ordinal() + 1, faixa.getValorMaximoImovel()));
+					"Na faixa %d o imóvel pode custar até R$ %,.2f", faixa.ordinal() + 1, faixa.getValorMaximoImovel()),
+					"valorImovel");
 		}
 	}
 
