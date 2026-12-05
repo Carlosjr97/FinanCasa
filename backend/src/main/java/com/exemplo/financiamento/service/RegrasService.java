@@ -79,7 +79,8 @@ public class RegrasService {
 	public void validarValorImovel(Faixa faixa, BigDecimal valorImovel) {
 		if (valorImovel.compareTo(faixa.getValorMaximoImovel()) > 0) {
 			throw new RegraNegocioException(String.format(Locale.of("pt", "BR"),
-					"Na faixa %d o imóvel pode custar até R$ %,.2f", faixa.ordinal() + 1, faixa.getValorMaximoImovel()),
+					"Com renda de até R$ %,.2f (faixa %d), o imóvel pode custar até R$ %,.2f", faixa.getRendaMaxima(),
+					faixa.ordinal() + 1, faixa.getValorMaximoImovel()),
 					"valorImovel");
 		}
 	}

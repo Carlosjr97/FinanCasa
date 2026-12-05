@@ -86,11 +86,11 @@ describe('Identificacao', () => {
   it('mostra o erro de regra embaixo do campo que o backend apontou', async () => {
     preencher({ renda: 5000, valorImovel: 300000 });
     enviar();
-    erroDoBackend({ mensagem: 'Na faixa 2 o imóvel pode custar até R$ 275.000,00', campo: 'valorImovel' });
+    erroDoBackend({ mensagem: 'Com renda de até R$ 5.000,00 (faixa 2), o imóvel pode custar até R$ 275.000,00', campo: 'valorImovel' });
     await fixture.whenStable();
 
-    expect(form().get('valorImovel')!.getError('servidor')).toBe('Na faixa 2 o imóvel pode custar até R$ 275.000,00');
-    expect(fixture.nativeElement.textContent).toContain('Na faixa 2 o imóvel pode custar até R$ 275.000,00');
+    expect(form().get('valorImovel')!.getError('servidor')).toBe('Com renda de até R$ 5.000,00 (faixa 2), o imóvel pode custar até R$ 275.000,00');
+    expect(fixture.nativeElement.textContent).toContain('Com renda de até R$ 5.000,00 (faixa 2), o imóvel pode custar até R$ 275.000,00');
     expect(fixture.nativeElement.textContent).not.toContain('Informe o valor do imóvel');
     expect(TestBed.inject(SimulacaoService).dados()).toBeNull();
 

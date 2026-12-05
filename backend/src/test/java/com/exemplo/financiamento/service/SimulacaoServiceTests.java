@@ -72,7 +72,7 @@ class SimulacaoServiceTests {
 	void validarApontaOImovelAcimaDoTetoDaFaixa() {
 		assertThatThrownBy(() -> validar("5000.00", "300000.00", NASCIMENTO_30_ANOS, null))
 			.isInstanceOf(RegraNegocioException.class)
-			.hasMessage("Na faixa 2 o imóvel pode custar até R$ 275.000,00");
+			.hasMessage("Com renda de até R$ 5.000,00 (faixa 2), o imóvel pode custar até R$ 275.000,00");
 		assertThat(campoDoErro(() -> validar("5000.00", "300000.00", NASCIMENTO_30_ANOS, null))).isEqualTo("valorImovel");
 	}
 

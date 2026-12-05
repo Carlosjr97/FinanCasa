@@ -129,7 +129,7 @@ class RegrasServiceTests {
 	@Test
 	void mensagemDoTetoInformaAFaixaEOValor() {
 		assertThatThrownBy(() -> regras.validarValorImovel(Faixa.FAIXA_3, new BigDecimal("450000.00")))
-			.hasMessage("Na faixa 3 o imóvel pode custar até R$ 400.000,00");
+			.hasMessage("Com renda de até R$ 9.600,00 (faixa 3), o imóvel pode custar até R$ 400.000,00");
 	}
 
 	@Test
